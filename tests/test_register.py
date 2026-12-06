@@ -57,6 +57,13 @@ class RegisterTest(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
         self.assertEqual(project["dependencies"], ["requests>=2.31"])
 
+    def test_installing_dependencies_does_not_publish_a_pip_plugin(self):
+        # Hermes installs plugin requirements into one environment shared by all profiles; a pip
+        # entry point there offers the plugin to every one of them.
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        self.assertNotIn("entry-points", data["project"])
+        self.assertNotIn("build-system", data)
+
     def test_bundled_skill_header_is_valid_yaml(self):
         # No YAML library here: an unquoted value holding ": " is what breaks the header.
         header = (ROOT / "skill.md").read_text().split("---")[1]

@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=69", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "hermes-weather-plugin"
 version = "2.2.0"
@@ -10,17 +6,6 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Fahrenheit Research" }]
+# Installed as a Hermes directory plugin (`hermes plugins install`). Deliberately no build system and
+# no pip entry point: Hermes' environment is shared by every profile.
 dependencies = ["requests>=2.31"]
-
-[project.entry-points."hermes_agent.plugins"]
-weather = "hermes_weather_plugin"
-
-[tool.setuptools]
-packages = ["hermes_weather_plugin", "hermes_weather_plugin.tools"]
-include-package-data = true
-
-[tool.setuptools.package-dir]
-hermes_weather_plugin = "."
-
-[tool.setuptools.package-data]
-hermes_weather_plugin = ["plugin.yaml", "skill.md"]
