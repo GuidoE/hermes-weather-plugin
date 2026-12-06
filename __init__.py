@@ -1,9 +1,6 @@
-"""Hermes Weather Plugin.
+"""Hermes weather plugin: weather-service data only.
 
-Data: NWS API direct (Python)
-Model images: rusbie + wrf-rust (Rust-backed)
-Radar images: rustdar / nexrad backends (bootstrapped on demand)
-Calculations: metrust-py + ecape-rs (bootstrapped on demand)
+NWS, SPC, METAR and Open-Meteo over HTTP; `requests` is the only dependency.
 """
 
 import logging
@@ -11,7 +8,7 @@ import shutil
 from pathlib import Path
 
 from . import schemas
-from .tools import data, images, calc
+from .tools import data
 
 logger = logging.getLogger(__name__)
 
@@ -36,11 +33,9 @@ def _install_skill():
 
 
 def register(ctx):
-    """Register all weather tools."""
-
+    """Register the weather-service tools."""
     schema_map = {s["name"]: s for s in schemas.ALL_SCHEMAS}
-
-    _data_tools = {
+    tools = {
         "wx_conditions": data.wx_conditions,
         "wx_forecast": data.wx_forecast,
         "wx_alerts": data.wx_alerts,
@@ -49,38 +44,9 @@ def register(ctx):
         "wx_global": data.wx_global,
         "wx_severe": data.wx_severe,
     }
-    for name, handler in _data_tools.items():
-        ctx.register_tool(
-            name=name, toolset="weather",
-            schema=schema_map[name], handler=handler,
-        )
-
-    ctx.register_tool(
-        name="wx_model_image", toolset="weather",
-        schema=schema_map["wx_model_image"], handler=images.wx_model_image,
-    )
-    ctx.register_tool(
-        name="wx_radar_image", toolset="weather",
-        schema=schema_map["wx_radar_image"], handler=images.wx_radar_image,
-    )
-    ctx.register_tool(
-        name="wx_storm_image", toolset="weather",
-        schema=schema_map["wx_storm_image"], handler=images.wx_storm_image,
-    )
-
-    ctx.register_tool(
-        name="wx_calc", toolset="weather",
-        schema=schema_map["wx_calc"], handler=calc.wx_calc,
-    )
-    ctx.register_tool(
-        name="wx_sounding", toolset="weather",
-        schema=schema_map["wx_sounding"], handler=calc.wx_sounding,
-    )
-    ctx.register_tool(
-        name="wx_ecape", toolset="weather",
-        schema=schema_map["wx_ecape"], handler=calc.wx_ecape,
-    )
+    for name, handler in tools.items():
+        ctx.register_tool(name=name, toolset="weather", schema=schema_map[name], handler=handler)
 
     _install_skill()
 
-    logger.info("Weather plugin loaded: 13 tools (data: 7, images: 3, calc: 3)")
+    logger.info("Weather plugin loaded: %d weather-service tools", len(tools))
